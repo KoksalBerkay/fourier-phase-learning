@@ -1,0 +1,23 @@
+{
+  "title": "Sharp Statistical Learning Thresholds for Fourier-Phase Classification under Cyclic Stationarity",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "creators": [
+    {
+      "name": "Denktaş, Köksal Berkay",
+      "orcid": "0009-0008-9261-1007"
+    }
+  ],
+  "version": "1.0.0",
+  "language": "eng",
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "description": "I study classification when one unknown Fourier mode has a known sine deformation. For a common angular law I derive a sharp threshold and a Gaussian window for detection, frequency recovery and relative prediction. Independent random cyclic shifts produce three distinct information regimes. I derive the leading constants and the transition near unit deformation. The supplement contains partial Lean proofs and deterministic numerical illustrations.",
+  "keywords": [
+    "Fourier phases",
+    "statistical learning",
+    "cyclic stationarity",
+    "Kullback–Leibler divergence",
+    "frequency recovery"
+  ]
+}

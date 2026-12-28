@@ -1,0 +1,507 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{booktabs,array,graphicx}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\hypersetup{pdftitle={Sharp Statistical Learning Thresholds for Fourier-Phase Classification under Cyclic Stationarity},pdfauthor={K\"oksal Berkay Denkta\c{s}}}
+\usepackage{enumitem}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\DeclareMathOperator{\TV}{TV}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\lcm}{lcm}
+\DeclareMathOperator{\sech}{sech}
+\DeclareMathOperator{\arcosh}{arcosh}
+\DeclareMathOperator{\diag}{diag}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\T}{\mathbb T}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\KL}{D_{\mathrm{KL}}}
+\newcommand{\Hsq}{H^2}
+\newcommand{\dif}{\,\mathrm d}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Q}{Q}
+\newcommand{\U}{U}
+\title{Sharp Statistical Learning Thresholds for Fourier-Phase Classification under Cyclic Stationarity}
+\author{K\"oksal Berkay Denkta\c{s}\\[2pt]\small ORCID: \href{https://orcid.org/0009-0008-9261-1007}{0009-0008-9261-1007}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+In the Fourier-phase classification model of Ricci, Merger and Goldt (ICML 2026), a single Fourier mode carries non-Gaussian information invisible to the covariance. I determine statistical thresholds when the Fourier basis and phase deformation are known but the active frequency is unknown. For $M$ candidate modes with a common angular law of forward KL divergence $d$ from uniformity and log-likelihood variance $O(d)$, the first-order threshold is $\log M/d$ positive examples as $M\to\infty$. Under stated moment and integrability conditions, detection, frequency recovery and fresh-example classification relative to the known-frequency Bayes advantage share a Gaussian critical window. An exact finite-degree polynomial moment formula explains why this conclusion does not contradict the cubic sample scale for the particular online stochastic-gradient procedure in the source model. I then impose strict distributional stationarity by independently and uniformly shifting every input. For effective angular group order $L$, the forward divergence exhibits three regimes: exponential decay for $0<\eps<1$, decay proportional to $L^{-1/2}$ at $\eps=1$, and decay proportional to $(\log L)/L$ for $\eps>1$. I derive the leading constants, the associated Hellinger and log-likelihood variance asymptotics, a moving cubic crossover, and a sharp first-order minimax recovery threshold for the full heterogeneous set of frequencies. Bounded Fourier-phase scans achieve the statistical sample order in all three fixed-deformation regimes.
+\end{abstract}
+\section{Introduction}
+Pairwise statistics can conceal information available in higher-order correlations. Ricci, Merger and Goldt~\cite{ricci2026} study this distinction for approximately translation-invariant data using a Fourier model in which two classes share their amplitude statistics but differ in phase. Their analysis identifies a cubic-in-dimension sample scale for a particular spherical online stochastic-gradient descent (SGD) procedure with isotropic inputs; the paper also discusses how non-isotropic spectra can facilitate learning. Section~6 explicitly leaves information-theoretic and algorithmic thresholds for phase learning as directions for further study. Here I consider an identifiable finite family from their concrete sine-deformation model: the Fourier coordinates and deformation are given, but the frequency carrying the deformation is unknown.
+
+The statistical problem differs from estimation of an arbitrary hidden direction. A known Fourier transform factorizes observations into independent angular columns, one of which is anomalous. Classical outlier testing~\cite{li2014outlier,li2016continuous,zhou2022outlier,geiger2026outlier} and likelihood-based information-spectrum methods~\cite{verdu1990cost,polyanskiy2010finite,han1993output} provide the relevant tools. Each positive training column is a block of $n$ observations. Selecting the column with largest likelihood ratio is the single-signal case of likelihood-ratio ranking in sparse selection~\cite{butucea}. It also amounts to decoding an orthogonal code with one active block~\cite{verdu1990cost}. Here the two block laws are known and may vary with dimension. I study how the resulting information threshold governs prediction as well as selection. The additional question is what happens when the source angular experiment is required to be strictly invariant in distribution under cyclic shifts, rather than only having a circulant covariance. Averages over finite groups and their invariant moments are classical in higher-order spectral analysis and orbit recovery~\cite{brillinger1965,kondor2007,bandeira2017orbit,perry2019mra,bendory2018bispectrum}. The distinction in the setting is that the shifted object is an angular probability law, not a fixed signal observed through additive noise.
+
+I establish the following model-specific results.
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+ \item For the original sine deformation, the optimal first-order threshold for learning the frequency among $M$ candidates is $n d\sim\log M$. I give the critical-window limit for detection, frequency recovery and an independent classification decision, normalized by the correct known-frequency Bayes advantage. At weak deformation, $d\sim 4\eps^8/9$.
+ \item I compute the exact norm of the degree-constrained polynomial expectation functional in the Gaussian observation basis, including singular phase laws. In particular, a maximum of coordinatewise scores is not a single fixed-degree polynomial. This distinction separates the statistical threshold from low-degree moment constraints~\cite{kunisky2019}.
+ \item Independently shifting each observation produces a strictly stationary law and a sharp three-regime phase diagram. The effective angular group order is $L=\lcm(4,N/\gcd(N,k))$. I derive the forward and reverse KL divergence, squared Hellinger distance and log-likelihood variance, with exact leading constants in all three fixed-deformation regimes. A distinct deformation window with $L(\eps-1)$ bounded admits a cubic pushforward description. The resulting thresholds apply to homogeneous-order candidate groups and to first-order minimax recovery over the full heterogeneous Fourier half-spectrum.
+ \item I give bounded, explicit scores that achieve the statistical sample order using the known DFT basis. The analysis uses real arithmetic; it does not claim optimal bit complexity or a neural optimizer.
+\end{enumerate}
+
+The source definition of translation invariance (Definition B.5 of \cite{ricci2026}) is second-order stationarity. The stricter requirement is therefore a different experiment rather than a correction to the original paper. I retain this distinction throughout. Also, the classification target is relative accuracy improvement over chance: when the angular signal becomes small, even an oracle that knows the correct frequency cannot classify a single new sample with high absolute accuracy.
+
+\section{The angular product experiment}\label{sec:model}
+Let the dimension be $N$ and the candidate frequencies form a subset $\mathcal K$ of $\{1,\ldots,\lfloor(N-1)/2\rfloor\}$, with $M=|\mathcal K|$. I exclude DC and, for even $N$, the Nyquist coefficient. The null signal is centered real Gaussian with positive circulant spectrum on the candidate modes. Under its known discrete Fourier transform (DFT), the candidate complex coefficients have independent Rayleigh radii and independent phases uniform on the circle. Their spectral scales may differ. Positive class observations have an unknown active frequency $K\in\mathcal K$ shared across examples. Only its angular coordinate is changed, as in the sine case of \cite[Eq.~(3)]{ricci2026}:
+\begin{equation}\label{eq:warp}
+  \Psi=\phi+\eps\sin\phi+U_4\pmod{2\pi},
+\end{equation}
+where $\phi$ is uniform on the circle, $U_4$ is independently uniform on $\{0,\pi/2,\pi,3\pi/2\}$, and $\eps>0$ is known. Its radius remains unchanged; the negative-frequency coefficient is its conjugate. All other coefficients have the null law. The DFT is invertible, so this is precisely a product experiment with one anomalous angle column and independent nuisance radii with the same joint law under both classes. Null-labeled examples cannot identify $K$ under these assumptions. Unless otherwise specified, $n$ counts independent positive-labeled samples.
+
+Write $\U$ for the uniform probability measure on the circle, $Q_\eps$ for the angular law in \eqref{eq:warp}, and $q=\dif Q_\eps/\dif\U$. I use the notation
+\begin{align}
+ d&=\KL(Q_\eps\|\U)=\E_{Q_\eps}\log q,&
+ r&=\KL(\U\| Q_\eps)=-\E_\U\log q,\nonumber\\
+ v&=\Var_{Q_\eps}(\log q),&
+ H^2&=\int(\sqrt q-1)^2\dif\U,\qquad
+ A=\tfrac12\TV(Q_\eps,\U). \label{eq:divergences}
+\end{align}
+Logs are natural; $\TV$ is half the $L^1$ distance. Here $H^2$ is unhalved and $A$ is the balanced single-example Bayes accuracy advantage with known $K$.
+
+\begin{lemma}[Angular harmonics and weak deformation]\label{lem:angular}
+For integers $m>0$,
+\begin{equation}\label{eq:harmonics}
+ a_m=\E_{Q_\eps}e^{im\Psi}=\begin{cases}J_m(m\eps),&4\mid m,\\0,&4\nmid m,\end{cases}
+ \qquad q(\theta)=1+2\sum_{j\ge1}a_{4j}\cos(4j\theta),
+\end{equation}
+where the density identity is in the Fourier-coefficient sense. For $\eps\downarrow 0$ the series is uniformly convergent and
+\begin{equation}\label{eq:weak}
+ a_4\sim \tfrac23\eps^4,\quad
+ \chi^2(Q_\eps\|\U)\sim\tfrac89\eps^8,\quad
+ d\sim\tfrac49\eps^8,\quad v\sim2d,\quad H^2\sim d/2,\quad
+ A\sim \frac{2\eps^4}{3\pi}.
+\end{equation}
+For each fixed $\eps>0$, $d,v$ are finite and positive, and all finite absolute moments of $\log q$ under $Q_\eps$ are finite. The $\chi^2$ divergence is infinite at $\eps\ge1$.
+\end{lemma}
+\begin{proof}
+The uniform quarter rotation removes all harmonics not divisible by four; the integral representation of the Bessel functions gives $\E e^{im(\phi+\eps\sin\phi)}=J_{-m}(m\eps)=(-1)^m J_m(m\eps)$. Its power series implies $a_4=(2/3)\eps^4+O(\eps^6)$. For $0<\eps\le1/4$ the same series, bounding the factorial tail by an exponential and using $m!\ge(m/e)^m$, yields
+\[
+ |J_m(m\eps)|\le \big[(e\eps/2)e^{\eps^2/4}\big]^m.
+\]
+Consequently $q-1=2a_4\cos(4\theta)+O(\eps^8)$ uniformly. Taylor expansion of the centered divergences and integration of the first harmonic give \eqref{eq:weak}.
+
+The map $\phi\mapsto\phi+\eps\sin\phi$ has degree one as a circle map. At almost every target angle it has a regular preimage with absolute derivative at most $1+\eps$, so the density before and after averaging over quarter turns is bounded below by $(1+\eps)^{-1}$. For $\eps<1$ the map is a smooth diffeomorphism and $a_4\neq0$ (the first positive zero of $J_4$ exceeds 4~\cite{dlmf}). At $\eps=1$ the critical point at $\pi$ is cubic, giving a two-sided inverse-density singularity of exponent $-2/3$; for $\eps>1$ there are two ordinary folds, each with a one-sided singularity of exponent $-1/2$. Such singularities are positive and cannot cancel by averaging. They are integrable even after multiplication by any finite power of their logarithm, but their squares are nonintegrable. This establishes the finiteness, nonuniformity and moment claims.
+\end{proof}
+
+\begin{remark}[Identifiability]\label{rem:ident}
+A nonconstant deformation function alone would not ensure identifiability when the sine in \eqref{eq:warp} is replaced by another function. For example, take a degree-one diffeomorphism with inverse $g^{-1}(\theta)=\theta+b\sin\theta$, $0<|b|<1$. Its pushforward density before quarter rotation is $1+b\cos\theta$, and quarter averaging makes it uniform. Thus the explicit sine asymptotics do not extend to arbitrary nonconstant deformations without more hypotheses.
+\end{remark}
+
+\section{Sharp statistical thresholds}\label{sec:thresholds}
+For $n$ positive observations write $S_j=\sum_{i=1}^{n}\log q(\theta_{ij})$ for each candidate mode $j$, and $\Lambda_j=e^{S_j}$. Under the null $P_0$ all angular columns are uniform and $\Lambda_j$ are independent with expectation one. Under the alternative $P_j$ only column $j$ has law $Q_\eps$. Under a uniform prior on $K$, the mixture likelihood relative to $P_0$ is $\bar\Lambda=M^{-1}\sum_j\Lambda_j$. The active-index maximum likelihood estimator (MLE) maximizes $S_j$. This particular product structure enables the following elementary information-spectrum analysis.
+
+\begin{theorem}[First-order threshold]\label{thm:first}
+Let $M\to\infty$ and suppose that the common angular law satisfies $0<d<\infty$ and $v=O(d)$ along the sequence of experiments. This includes fixed $\eps>0$ and the weak sine law $\eps\to0$. For fixed $\eta\in(0,1)$:
+\begin{enumerate}[label=(\roman*),itemsep=1pt]
+ \item If $nd\ge(1+\eta)\log M$, the MLE recovers $K$ with probability $1-o(1)$ uniformly in $K$, and $\TV(P_0,P_{\mathrm{mix}})\to1$.
+ \item If $nd\le(1-\eta)\log M$, the uniform-prior success probability of every estimator tends to zero and $\TV(P_0,P_{\mathrm{mix}})\to0$.
+\end{enumerate}
+In particular the weak-deformation critical sample count is $(9/4)\eps^{-8}\log M$ to leading order.
+\end{theorem}
+\begin{proof}
+Above threshold, use $\tau=(1+\eta/2)\log M$. Under the true column $S_K$ has mean $nd$ and variance $nv$. By Chebyshev's inequality, $S_K>\tau$ with probability tending to one, since $nd-\tau$ is a fixed-positive fraction of $nd$ and $nd\to\infty$. The chance of a null column passing $\tau$ is at most $Me^{-\tau}$ by the union and Markov bounds. This proves both conclusions.
+
+Below threshold let $\tau=(1-\eta/2)\log M$. Chebyshev's inequality implies $P_K(S_K>\tau)=o(1)$. For any decoder $\hat K$, its uniform-prior success probability on $\{S_K\le\tau\}$ is
+\[
+ \frac1M\sum_j \E_0[\Lambda_j\1_{\{\hat K=j,S_j\le\tau\}}]
+ \le e^\tau/M.
+\]
+Thus recovery fails on average, hence also in the minimax sense. For detection, replace $\bar\Lambda$ by the truncated null average
+\[
+ Z=\frac1M\sum_j\Lambda_j\1_{\{S_j\le\tau\}}.
+\]
+Its expectation is $P_K(S_K\le\tau)\to1$ and its variance is at most $e^\tau/M$, because $\Lambda_j^2\1_{\{S_j\le\tau\}}\le e^\tau\Lambda_j$. The discarded nonnegative mass has expectation $P_K(S_K>\tau)\to0$. This gives $\bar\Lambda\to1$ in $L^1(P_0)$ and hence the TV limit. The calculation does not require $\E_0\Lambda_j^2<\infty$.
+\end{proof}
+
+For comparison, when $\chi^2(Q_\eps\|\U)$ is finite the exact untruncated mixture second moment is $1+M^{-1}[(1+\chi^2)^n-1]$. Divergence of this second moment does not identify the sharp KL threshold, which is why the truncation in the preceding proof matters. Related likelihood-threshold and outlier tests have a substantial history~\cite{li2014outlier,li2016continuous,verdu1990cost,polyanskiy2010finite,han1993output}. The theorem gives a concrete sample threshold in the stated Fourier model.
+
+\begin{theorem}[Gaussian critical window]\label{thm:critical}
+Let the common angular law, $n$, and $M$ vary, such that $nv\to\infty$ and the planted sum satisfies
+\[
+ (S_K-nd)/\sqrt{nv}\ \Longrightarrow\ \mathcal N(0,1).
+\]
+If $(nd-\log M)/\sqrt{nv}\to t\in\R$, then both the optimal uniform-prior recovery success probability and $\TV(P_0,P_{\mathrm{mix}})$ tend to $\Phi(t)$, where $\Phi$ is the standard normal CDF. A sufficient condition along $nd\sim\log M$ is $v\asymp d$ and $\E_{Q}|\log q-d|^3=O(d)$.
+\end{theorem}
+\begin{proof}
+Choose $a\to\infty$ with $a=o(\sqrt{nv})$. Under $P_0$ the likelihood average truncated at $M e^{-a}$ has expectation $P_K(S_K\le\log M-a)\to\Phi(-t)$ and variance at most $e^{-a}$. The expected null average in the band $M e^{-a}<\Lambda_j\le M e^a$ equals the planted probability of the same band, which tends to zero. The probability under the null that any $\Lambda_j>M e^a$ is at most $e^{-a}$. Therefore $\bar\Lambda\to\Phi(-t)$ in null probability. The TV identity $\TV(P_0,P_{\mathrm{mix}})=\E_0(1-\bar\Lambda)_+$ and bounded convergence give the result.
+
+For recovery, the same change-of-measure bound as above limits the contribution of successful decoding with $S_K\le\log M-a$ to $e^{-a}$. An MLE succeeds if $S_K>\log M+a$ and all null columns lie below that value; the probability of violating the latter event is at most $e^{-a}$. The stated CLT bounds match. Finally, the sufficient condition is the Lyapunov condition, as the ratio of summed third moments to $(nv)^{3/2}$ is $O((nd)^{-1/2})$.
+\end{proof}
+
+This argument is an information-spectrum critical-window statement for the independent-column likelihood; it does not depend on a Gaussian approximation to the individual angular law. The approach is closely related to classical second-order information theory and outlier testing~\cite{zhou2022outlier,geiger2026outlier,polyanskiy2010finite,han1993output}. For a fixed sine deformation all log moments are finite, so the usual CLT applies. In the weak-deformation limit, Lemma~\ref{lem:angular} gives $v\sim2d$ and the third central absolute moment is $O(d^{3/2})$, satisfying the triangular condition. Later sections establish the condition for the strict-shift models as well.
+
+\begin{theorem}[Relative fresh-example prediction]\label{thm:predict}
+Suppose an independent test example has equal class priors. Let $\pi=(\pi_j)_j$ be the posterior distribution of $K$ given the positive training observations, under the uniform prior. The conditional Bayes accuracy advantage is
+\begin{equation}\label{eq:adv}
+  A(\pi)=\frac14\E_0\left|\sum_j\pi_j(q(\theta_j)-1)\right|,
+\end{equation}
+where the expectation is over the test null. Its expectation divided by $A$ in \eqref{eq:divergences} is at most one. Under the assumptions of Theorem~\ref{thm:first}, this relative advantage tends to zero below threshold and to one above threshold, provided that $(q-1)/\|q-1\|_{L^1(\U)}$ is uniformly integrable under $\U$. Under Theorem~\ref{thm:critical} and the same integrability condition it tends to $\Phi(t)$.
+\end{theorem}
+\begin{proof}
+The conditional positive likelihood on a fresh test point is $\sum_j\pi_j q(\theta_j)$, while the negative likelihood is one. The usual expression for balanced Bayes accuracy gives \eqref{eq:adv}, and the triangle inequality gives $A(\pi)\le A$. For a diffuse posterior, truncate the normalized centered single-column deviation at level $R$ and center it. Conditional independence of test columns bounds the second moment of the truncated sum by $C_R\sum_j\pi_j^2$. More explicitly, for $X=(q-1)/\|q-1\|_1$, Cauchy--Schwarz and recentering give
+\[
+ \frac{A(\pi)}{A}\le R\sqrt{\sum_j \pi_j^2}
+ +2\E_\U[|X|\1_{\{|X|>R\}}].
+\]
+The remaining $L^1$ tail is uniformly small as $R\to\infty$. Therefore $A(\pi)/A\to0$ in probability if $\max_j\pi_j\to0$. Conversely if $\pi_K\to1$, the triangle inequality gives $A(\pi)/A\to1$.
+
+Below threshold $\E\max_j\pi_j$ equals optimal recovery success and tends to zero. Above threshold a classifier using the MLE-selected column and its known-coordinate Bayes decision obtains accuracy $1/2+A\PP(\hat K=K)$: on a wrong selected column the two classes have identical laws. This proves the first-order claims.
+
+For the critical window, retain $a$ from the proof of Theorem~\ref{thm:critical}. If $S_K>\log M+a$, the sum of all other column likelihoods divided by $M$ is tight by its expectation, so $\pi_K\to1$ on that event. If $S_K<\log M-a$, the truncated other-column sum divided by $M$ converges in probability to $\Phi(-t)>0$. For any $\delta>0$,
+\begin{align*}
+ M\PP_0(\Lambda_j>\delta M)&\le
+ \delta^{-1}\PP_K(\log M+\log\delta<S_K\le\log M+a)+e^{-a}\\
+ &\longrightarrow0.
+\end{align*}
+Thus $\max_j\pi_j$ vanishes on the low-likelihood event. The probability of the intermediate event tends to zero. The CLT assigns probability $\Phi(t)$ to the high event, and boundedness of the relative advantage completes the proof.
+\end{proof}
+
+The integrability assumption in Theorem~\ref{thm:predict} holds for fixed sine deformations by $L^1$ integrability, for weak sine deformations by the uniform asymptotic in Lemma~\ref{lem:angular}, and for the strict-shift and moving-deformation regimes by the bounds below. With a fixed known frequency there is no support-learning search. When $H^2\to0$, the number of repeated observations needed for constant nontrivial testing risk is of order $1/H^2$, from the product affinity identity $(1-H^2/2)^n$ and the Hellinger--TV inequalities. This is different from $\log M/d$ for an unknown active frequency.
+
+\begin{remark}[Random training label counts]\label{rem:iidlabels}
+The main statements condition on a fixed positive count. Assume the CLT for the Bernoulli-thinned log-likelihood increments (as holds in the regimes analyzed here). With $T$ iid training labels having positive probability $p\in(0,1)$, replace $nd$ and $nv$ in the critical window by $Tpd$ and $T[pv+p(1-p)d^2]$, respectively. The CLT then applies to the iid log-likelihood increments multiplied by the positive-label indicator. Conditional on the common labels the null columns are still independent; they need not be independent unconditionally. At cutoff $Me^{-a}$ the conditional variance of the truncated average is still at most $e^{-a}$, for every label vector. Its conditional mean is the planted CDF at $\log M-a$ given the labels. The expectation of this CDF has the normal limit. The band mass and the probability of a larger outlier vanish after averaging over labels, by the same change of measure as before. Taking its expectation in the bounded TV identity gives the same limit. For the low-likelihood prediction event, conditional CDF values below $\delta$ contribute probability at most $\delta$; on the remaining event the diffuse-posterior bound applies. Sending $\delta$ to zero yields the stated critical limit. For first order the corresponding positive count is $pT$.
+\end{remark}
+
+\section{Finite-degree polynomial moments}\label{sec:ldp}
+Phase harmonics are not themselves polynomials of the real Gaussian coefficients. To express exactly what a fixed total-degree polynomial can measure, whiten each candidate plane by its positive scale and write $Z=(X+iY)/\sqrt2$ under the null, with independent standard normal $X,Y$. Then $s=|Z|^2$ is exponential with mean one, independent of the angle $\theta$. For $m>0$ and $j\ge0$, let
+\begin{equation}\label{eq:laguerre}
+ P_{m,j}(Z)=\sqrt{\frac{j!}{(m+j)!}}\,s^{m/2} L_j^{(m)}(s)e^{im\theta}.
+\end{equation}
+Together with their conjugates and the radial $m=0$ Laguerre polynomials, these form an orthonormal Gaussian polynomial basis of degrees $m+2j$. Here $L_j^{(m)}$ is the generalized Laguerre polynomial. Indeed $s^{m/2}e^{im\theta}=Z^m$ is a polynomial; the radial orthogonality has weight $s^m e^{-s}$, and the triangular degree structure gives completeness. The radial integral is
+\begin{equation}\label{eq:laguerreint}
+ \int_0^\infty e^{-s}s^{m/2}L_j^{(m)}(s)\dif s
+ =\Gamma(1+m/2)\frac{(m/2)_j}{j!},
+\end{equation}
+where $(b)_j$ is the rising factorial. This follows by integrating the generating function for generalized Laguerre polynomials, or their finite series. These standard orthogonal-polynomial identities are also collected in \cite{dlmf}.
+
+Let $b_\ell$ be the sum of squared nonconstant polynomial coefficients at degree $\ell$ of one planted column and one sample. The unchanged radius eliminates the nonconstant $m=0$ terms. Equations~\eqref{eq:laguerre}--\eqref{eq:laguerreint} give
+\begin{equation}\label{eq:bl}
+ b_\ell=2\sum_{\substack{m+2j=\ell\\m>0}}
+ |a_m|^2\frac{\Gamma(1+m/2)^2(m/2)_j^2}{j!(m+j)!}.
+\end{equation}
+For each $m$ and each sign of its harmonic, the radial weights in this expression sum to one over $j$, by Parseval in the radial sector. Thus $b_1=b_2=b_3=0$ and $b_4=a_4^2/3$ in the unshifted sine model. For a strict-shift law below, $a_m$ is replaced by its retained angular harmonic.
+
+\begin{theorem}[Exact finite-degree norm]\label{thm:ldp}
+Write $\mathcal N_D=\sup |\E_{\mathrm{mix}}P|$ over polynomials of degree at most $D$ with $\E_0|P|^2\le1$, including constants. For a common planted angular law across $M$ candidates, set $B(z)=\sum_{\ell\ge1}b_\ell z^\ell$. The squared norm $\mathcal N_D^2$ of the degree-at-most-$D$ polynomial expectation functional of the mixture relative to the null is exactly
+\begin{equation}\label{eq:ldp}
+ \mathcal N_D^2=1+\frac1M\left(\sum_{d'=0}^D[z^{d'}](1+B(z))^n-1\right).
+\end{equation}
+When the likelihood is in $L^2(P_0)$ this is its squared degree-$D$ projection norm. Even when $\chi^2=\infty$, \eqref{eq:ldp} gives the squared norm of the finite-dimensional Riesz representer of the expectation functional on null polynomials of degree at most $D$. All the corresponding Gaussian polynomial moments are finite. In either case $\mathcal N_D^2-1$ is the squared maximal mean shift over null-centered real polynomials of total degree at most $D$ and null variance at most one.
+\end{theorem}
+\begin{proof}
+The null tensor-product polynomial basis across positive samples multiplies coefficients, so the one-column degree generating function is $(1+B(z))^n$. Nonconstant supports for different candidate columns are orthogonal; this follows from null independence and the centering of each nonconstant basis element. Averaging over the $M$ planted columns divides the nonconstant squared norm by $M$. The finite-dimensional calculation requires only finite polynomial moments, which hold since every Gaussian radius is unchanged and angular factors are bounded. The extremal mean shift follows by Cauchy--Schwarz in the finite-dimensional null polynomial space, with equality at the centered representer.
+\end{proof}
+
+\begin{corollary}[Weak-signal degree constraint]\label{cor:ldweak}
+In the unshifted model with $\eps\to0$, fixed $D=4r_0+u$, $r_0\ge1$, $0\le u<4$, and $n\eps^8\to\infty$, the norm excess obeys
+\[
+ \mathcal N_D^2-1=\Theta_D\!\left(\frac{(n\eps^8)^{r_0}}{M}\right).
+\]
+At $nd=O(\log M)$ and $D=o(\log M)$ it tends to zero. This last assertion also holds for any fixed $\eps>0$, including caustic densities. Conversely, if $nd\ge(1+\eta)\log M$, degree $C\log M$ for sufficiently large $C$ gives a diverging norm in these regimes. This divergence is not claimed to imply concentration of a test statistic.
+\end{corollary}
+\begin{proof}
+At fixed degree, select $r_0$ distinct degree-four samples in \eqref{eq:ldp} for the lower bound. The upper bound follows because at most $r_0$ samples can have a nonconstant factor, and $\sum_{\ell\ge1}b_\ell=\chi^2=O(\eps^8)$ in the weak model. For any fixed $z\in(0,1)$, the truncated coefficient sum in \eqref{eq:ldp} is bounded by $z^{-D}(1+B(z))^n$. In the weak regime, $B(z)\le z^4\chi^2=O(z^4 d)$. For fixed $\eps>0$, including caustics, the sector Parseval bound gives $B(z)\le 2z^4/(1-z^4)$. Choose the fixed $z$ small enough using the implicit bound in $nd=O(\log M)$. This proves vanishing excess at $D=o(\log M)$.
+
+For the divergence direction select a finite truncation degree $d_0$ with $\beta=\sum_{\ell\le d_0}b_\ell$ such that $\log(1+\beta)>d$ for fixed nontrivial $q$. It exists by strict Jensen applied under the planted law when $\chi^2$ is finite and by infinite total energy otherwise. For weak sine signals, $d_0=12$ suffices uniformly for small $\eps$: the sum of radial weights in \eqref{eq:bl} for $m=4$, $j=0,\ldots,4$, is $15/28$ per sign, hence $\beta\ge15 a_4^2/14>d$ asymptotically. The coefficient sum includes those terms formed from at most $\lfloor D/d_0\rfloor$ nonconstant samples, with each selected nonconstant factor of degree at most $d_0$. Their sum is bounded below by $(1+\beta)^n$ times the lower-tail probability of a $\operatorname{Binomial}(n,\beta/(1+\beta))$ variable at that count. At a sample count comparable to $\log M/d$, choose $C$ large enough that this probability tends to one, and use $\log(1+\beta)>d$. For larger counts, ignore surplus samples using monotonicity of the available polynomial space. This proves divergence, not concentration.
+\end{proof}
+
+The quantity in Theorem~\ref{thm:ldp} is the standard low-degree likelihood or moment-norm criterion discussed in \cite{kunisky2019}; its exact value here uses the known independent Fourier planes. A maximum over coordinatewise degree-four statistics is not a fixed-degree polynomial in the complete dataset. Consequently the scans in Section~\ref{sec:scans} are consistent with the moment-norm limitation. No general computational-hardness conclusion follows. Indeed, counterexamples to broad low-degree heuristic extrapolations have been studied~\cite{counterlow2020}. The unknown-Haar-basis problem is a different non-Gaussian subspace estimation experiment, with substantial existing theory~\cite{tan2017,diakonikolas2024,damian2025}.
+
+\section{Strict cyclic stationarity}\label{sec:stationary}
+I now modify the experiment by independently applying a uniformly random cyclic shift to every input, including test inputs. The shift is not observed. In mode $k$ a shift by $t$ multiplies the complex coefficient by $e^{2\pi i kt/N}$. The group of rotations generated by the pixel shift and the original quarter rotation has order
+\begin{equation}\label{eq:L}
+ L=L_k=\lcm\!\left(4,\frac{N}{\gcd(N,k)}\right).
+\end{equation}
+Other Fourier angles remain independent uniform angles, since their joint conditional distribution given the common shift does not depend on that shift. The radii are unaffected. Thus the product structure is preserved with a new angular density $q_L$. Use the dimensionless circle coordinate $x=\theta/(2\pi)\in\R/\mathbb Z$ and write $q_{\rm raw}$ for the inverse-Jacobian density of $\phi\mapsto\phi+\eps\sin\phi$ before the rotations. Then
+\begin{equation}\label{eq:grid}
+ q_L(x)=\frac1L\sum_{j=0}^{L-1}q_{\rm raw}(x+j/L),\qquad
+ \widehat q_L(m)=\begin{cases}J_m(m\eps),&m>0,\ L\mid m,\\0,&m>0,\ L\nmid m.\end{cases}
+\end{equation}
+Here the zero-frequency coefficient is one. The nonconstant harmonics are only multiples of $L$, and the shifted law is invariant in distribution under the full pixel shift group. An unobserved \emph{single shared} shift for a whole dataset would instead produce a different dependence structure.
+
+\begin{proposition}[Original versus strict stationarity]\label{prop:already}
+For each fixed $\eps>0$, the original quarter-rotated sine model is already strictly stationary under the pixel cyclic shifts if and only if $N/\gcd(N,k)$ divides four.
+\end{proposition}
+\begin{proof}
+Sufficiency follows from the quarter-turn average. For $\eps<1$, necessity follows from the nonzero fourth harmonic. For $\eps=1$, the divergent cubic points in the quarter-rotated angular law form a four-point orbit, so an invariant rotation must preserve that orbit. For $\eps>1$, its two ordinary folds have opposite one-sided orientations. Rotations preserve the orientations of the divergences. The divergent locations of either given orientation form a four-point orbit. The two opposite-oriented orbits can meet, but all singularities are positive and neither orientation cancels. An invariant rotation therefore preserves each orbit. Hence in every case any permissible shift rotation has order dividing four.
+\end{proof}
+
+\begin{theorem}[Three fixed-deformation regimes]\label{thm:regimes}
+Let $L\to\infty$ through multiples of four and fix $\eps>0$. Denote the quantities in \eqref{eq:divergences} for $Q_L$ by $d_L,r_L,H_L^2,v_L,A_L$. In the smooth case put $a=\arcosh(1/\eps)-\sqrt{1-\eps^2}>0$. The following are asymptotic equivalents and limiting ratios:
+\begin{center}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Deformation & $d_L$ & $r_L/d_L$ & $H_L^2/d_L$ & $v_L/d_L$\\
+\midrule
+$0<\eps<1$ & $\displaystyle \frac{e^{-2La}}{2\pi L\sqrt{1-\eps^2}}$ & $1$ & $1/2$ & $2$\\[4pt]
+$\eps=1$ & $\displaystyle \frac{2\sqrt2}{3\sqrt L}$ & $1/2$ & $1/\pi$ & $2(1+2\log2)$\\[4pt]
+$\eps>1$ & $\displaystyle \frac{\log L}{\pi\sqrt{\eps^2-1}\,L}$ & $1$ & $1/2$ & $2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In the smooth case $A_L\sim |J_L(L\eps)|/\pi$. At the cusp $A_L=\Theta(L^{-1/3})$, and in the fold regime $A_L=\Theta(L^{-1/2})$. The centered likelihood normalized by its $L^1(\U)$ norm is uniformly integrable in all cases. Additionally $\E_{Q_L}|\log q_L-d_L|^3=O(d_L)$.
+\end{theorem}
+
+\begin{proof}[Proof of Theorem~\ref{thm:regimes}: smooth regime]
+For $\eps<1$, shifting the Bessel integral by imaginary $\arcosh(1/\eps)$ gives $|J_m(m\eps)|\le e^{-ma}$. The classical fixed-ratio Debye expansion~\cite[\S10.19(ii)]{dlmf} yields
+\begin{equation}\label{eq:debye}
+ J_L(L\eps)\sim \frac{e^{-La}}{\sqrt{2\pi L\sqrt{1-\eps^2}}}.
+\end{equation}
+The same equivalent bounds $|J_{jL}(jL\eps)|$ by $C(jL)^{-1/2}e^{-jLa}$ for all $j\ge2$ once $L$ is large. Summing this geometric tail gives an exponentially smaller remainder, so $q_L(x)-1=2J_L(L\eps)\cos(2\pi Lx)+o(J_L)$ uniformly. The Taylor expansions of the centered divergences give the smooth row of the table, and integration of the first harmonic gives the Bayes advantage. The uniform control also gives the integrability and third moment properties.
+\end{proof}
+
+For the singular regimes, I first estimate the local density. At $\eps=1$ write $\phi=\pi+t$; then $\phi+\sin\phi=\pi+t^3/6+O(t^5)$. The inverse cube-root coordinate is locally analytic and odd. The relative density in the coordinate $x$ has leading singularity
+\[
+ c_\mathrm{c}|x-1/2|^{-2/3},\qquad c_\mathrm{c}=\frac{2}{(12\pi)^{2/3}}.
+\]
+After subtracting this term times a smooth local cutoff, the remainder has bounded variation: the next inverse-derivative term is bounded with integrable derivative. At fixed $\eps>1$, the two stationary points have absolute second derivative $\sqrt{\eps^2-1}$ in the radian coordinate. In each analytic local fold coordinate, summing the inverse derivatives from both branches cancels the odd correction to the leading term. Each fold contributes a one-sided relative density singularity, of coefficient
+\[
+ c_\mathrm{f}=\frac{1}{\sqrt{\pi\sqrt{\eps^2-1}}},
+\]
+with remainder $O(\sqrt{\mathrm{distance}})$ of bounded variation after a cutoff. The two fold sides are oppositely oriented even when their image residues wrap or coincide.
+
+\begin{lemma}[Singular grid average]\label{lem:grid}
+Let $\alpha=2/3$ at the cusp or $\alpha=1/2$ in the fold regime, and $\gamma=L^{\alpha-1}$. Use the unit cell coordinate $u=Lx\pmod1$. There are two one-sided distances $t_i(u)\in(0,1]$ to the corresponding singular residues, and positive coefficients $c_i=c_\mathrm{c}$ or $c_\mathrm{f}$, respectively, such that almost everywhere
+\begin{equation}\label{eq:singgrid}
+ q_L(u/L)-1=\gamma\sum_{i=1}^2 c_i t_i(u)^{-\alpha}+O(\gamma),
+\end{equation}
+where the error is uniform across the cell. At the cusp the residues coincide and approach opposite sides; in the folded case their locations may move or coincide as $L$ changes but their orientations remain opposite.
+\end{lemma}
+\begin{proof}
+For a truncated local one-sided singularity $t^{-\alpha}$ in the raw density, remove its nearest grid sample on the singular side; its contribution to the average is $\gamma t_i(u)^{-\alpha}$. The integral of the corresponding missing first interval is $O(\gamma)$. On the intervals at distance at least $1/L$ from the singularity, monotonic integral comparison bounds the grid error by $L^{-1}$ times the variation, which is $O(L^\alpha)$. Bounded derivatives of the cutoff do not change this order. The bounded-variation remainder of the raw density contributes error $O(1/L)$. Summing the two one-sided contributions yields \eqref{eq:singgrid}. This is consistent with the classical Euler--Maclaurin treatment of singular, offset trapezoidal sums~\cite{sidi2012}.
+\end{proof}
+
+From \eqref{eq:singgrid} the $L^1$ deviation from one is $\Theta(\gamma)$: for a small fixed one-sided distance the positive singular term dominates the uniform background error, giving a matching lower bound. The normalized deviation is uniformly bounded in $L^p(\U)$ for any $1<p<1/\alpha$. This proves the TV and uniform integrability statements for the singular regimes. Notice that $q_L\ge(1+\eps)^{-1}$ by the degree-one argument in Lemma~\ref{lem:angular}.
+
+Set $z=q_L-1$. Exact centering $\int z\dif\U=0$ gives the divergence integrands
+\begin{align}
+ F(z)&=(1+z)\log(1+z)-z,& R(z)&=z-\log(1+z),\nonumber\\
+ H(z)&=(\sqrt{1+z}-1)^2,& V_2(z)&=(1+z)\log^2(1+z).\label{eq:integrands}
+\end{align}
+Their integrals are $d_L,r_L,H_L^2$ and $\E_{Q_L}\log^2 q_L$; subtract $d_L^2$ from the last to obtain $v_L$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:regimes}: cusp regime]
+On either side of the cusp residue, rescale the singular distance $t=(c_\mathrm{c}\gamma)^{3/2}w$, with $\gamma=L^{-1/3}$. The dominant term in \eqref{eq:singgrid} is then $z=w^{-2/3}$. For bounded $w>0$ the remainder vanishes. Near zero, the centered integrands (and absolute log-cubic moment) are dominated by an integrable function of order $w^{-2/3}$ times a finite power of $\log(2+w^{-1})$. At infinity they are dominated by $Cw^{-4/3}$ (the cubic moment has still faster small-argument decay). The uniform $O(\gamma)$ background is bounded by the same underlying $w^{-2/3}$ scale up to the cell edge. This justifies dominated convergence on the growing rescaled half-cell. A uniform lower bound on $q_L$ controls negative deviations.
+
+To evaluate the constants, put $p=3/2$ and substitute $z=w^{-1/p}$. Integrating by parts, and using the beta integrals, gives
+\begin{align}
+ \int_0^\infty F(w^{-2/3})\dif w&=2\pi,&
+ \int_0^\infty R(w^{-2/3})\dif w&=\pi,\nonumber\\
+ \int_0^\infty H(w^{-2/3})\dif w&=2,&
+ \int_0^\infty V_2(w^{-2/3})\dif w&=4\pi(1+2\log2).\label{eq:cuspints}
+\end{align}
+For clarity, the first integral reduces to $\int_0^\infty z^{-3/2}\log(1+z)\dif z$, then to $2\int_0^\infty z^{-1/2}/(1+z)\dif z$. For the reverse and Hellinger integrals, the same integration by parts uses derivatives $z/(1+z)$ and $1-(1+z)^{-1/2}$. The second moment integral can equivalently be obtained by twice differentiating at $\lambda=1$ the beta identity
+\[
+ \int_0^\infty\big[(1+w^{-1/p})^\lambda-1-\lambda w^{-1/p}\big]\dif w
+ =\frac{\lambda(\lambda-1)}{p-1}\operatorname B(2-p,p-\lambda),
+\]
+valid on a neighborhood of one. Multiplying \eqref{eq:cuspints} by the two sides and $(c_\mathrm{c}\gamma)^{3/2}$ gives the cusp row, since $c_\mathrm{c}^{3/2}=\sqrt2/(6\pi)$. Subtracting $d_L^2$ does not change the leading variance. The same envelope for the cubic absolute log moment gives $O(L^{-1/2})$ and hence the centered third-moment estimate.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:regimes}: fold regime]
+Let $\gamma=L^{-1/2}$ and remove from the unit cell the two one-sided intervals where $t_i<\gamma^2\log L$. On the remaining set, $z=o(1)$ uniformly, so the four functions in \eqref{eq:integrands} have respective quadratic coefficients $1/2$, $1/2$, $1/4$ and $1$. Each individual singular square contributes $\gamma^2 c_\mathrm{f}^2(\log L+o(\log L))$: integrating $1/t_i$ above the cutoff gives $\log L-\log\log L$, and removing the other interval, of the same length, costs at most $\log2$ by monotonicity of $1/t_i$.
+
+The cross term of the two opposite-sided singularities does not create another logarithm. To see the uniform bound, rotate the residues to $0$ and $d\in[0,1)$, with distances $u$ and $(d-u)\bmod1$. On $[0,d]$ their inverse-square-root product integrates to $\pi$ by the beta integral, while on $[d,1]$ it is bounded by the corresponding whole-interval beta integrand. Thus the full integral is at most $2\pi$, including coincident residues by the same bound. Background terms likewise have no logarithmic enhancement.
+
+On the removed intervals the total centered integrands contribute $O(\gamma^2\log\log L)$: split each side at $t_i=\gamma^2$. Below that distance integrate the actual power/log singularity, whose contribution is $O(\gamma^2)$; above it use the quadratic bound up to $\gamma^2\log L$. A singularity evaluated on the other removed interval has no larger integral than on an interval of the same length starting at its own residue, by monotone rearrangement. For the sum of the two terms use the corresponding constant-factor bound on each centered integrand; a bounded background is harmless. Hence the leading quadratic integral on the outer region is $2c_\mathrm{f}^2\gamma^2\log L$. This proves all four fold entries, since $d_L^2$ is negligible. The third absolute log moment is $O(\gamma^2)$: above $\gamma^2$, its small-deviation cube integrates as $\gamma^3\int_{\gamma^2}^1 t^{-3/2}\dif t=O(\gamma^2)$; the inner singular logarithmic integral has the same order. Centering again has no effect on the bound.
+\end{proof}
+
+\subsection{Consequences for minimax recovery}\label{sec:strictstatistics}
+The fixed-deformation results yield a substantial difference between the original and the strictly stationary statistical experiments. With a known active frequency, repeated-sample discrimination needs order $1/d_L$: this is exponential in $L$ below the fold, of order $\sqrt L$ at the cusp, and of order $L/\log L$ in the fold regime. For an unknown candidate among $M$ equal-order modes, Theorems~\ref{thm:first}--\ref{thm:predict} apply with $(d,v,A)$ replaced by $(d_L,v_L,A_L)$. In the critical window, the third-moment estimate of Theorem~\ref{thm:regimes} supplies the triangular CLT. The first-order threshold is $\log M/d_L$ and the relative predictive advantage again has the $\Phi(t)$ limit.
+
+\begin{corollary}[Heterogeneous full half-spectrum]\label{cor:hetero}
+Let the candidate set comprise all $M=\lfloor(N-1)/2\rfloor$ ordinary nonreal frequencies with positive spectral scales, and let $N\to\infty$ at fixed $\eps>0$. Define $L_{\max}=\lcm(4,N)$. Then the first-order \emph{minimax recovery} threshold is $n d_{L_{\max}}/\log M=1$ in the sense of the two inequalities of Theorem~\ref{thm:first}, with the column-specific likelihood estimator for the upper bound. This is not a claim about a uniform-prior average threshold or its exact critical window for the heterogeneous set.
+\end{corollary}
+\begin{proof}
+All $L_k$ divide $L_{\max}$. Moreover $d_L>0$ at every finite order: for $0<\eps<1$, $J_L(L\eps)>0$ (the first positive Bessel zero exceeds $L$); for $\eps\ge1$, the positive density singularities cannot cancel. Put $h=L_{\max}/L_k$. Averaging over cosets gives
+\[
+ q_{L_{\max}}(x)=\frac1h\sum_{j=0}^{h-1}q_{L_k}(x+j/L_{\max}).
+\]
+Jensen's inequality for $x\log x$ and translation invariance of the integral give $d_{L_{\max}}\le d_{L_k}$ exactly. Equality holds for $k=1$. The variance-to-KL ratios remain bounded uniformly over all orders. The union-Markov upper bound and uniform Chebyshev bound of Theorem~\ref{thm:first} work with column-specific log likelihoods. For the lower bound, restrict to the coprime frequencies, of which $\varphi(N)/2$ belong to the positive half-spectrum for $N>2$. They all have $L=L_{\max}$, and the elementary totient bound gives $\log(\varphi(N)/2)\sim\log M$. The common-order lower bound now applies to that subfamily and hence to the full minimax problem.
+\end{proof}
+
+For odd prime dimensions, $L=4N$ for every candidate. In that case the full set is homogeneous and the leading known-deformation thresholds for unknown frequency are those in Table~\ref{tab:prime}. In particular the $\eps>1$ logarithms cancel when $M\asymp N$. These three statistical rates are distinct from the original spherical-SGD sample scale. They reflect a changed statistical experiment rather than a different optimizer.
+
+\begin{table}[htbp]
+\centering
+\caption{First-order critical positive count for odd prime $N$, with $M=(N-1)/2$, fixed $\eps>0$, and independently shifted examples. The parameter $a$ is defined in Theorem~\ref{thm:regimes}.}\label{tab:prime}
+\begin{tabular}{@{}ll@{}}\toprule
+Deformation & Leading $\log M/d_{4N}$ equivalent\\\midrule
+$0<\eps<1$ & $8\pi N\sqrt{1-\eps^2}\,e^{8Na}\log M$\\
+$\eps=1$ & $\frac{3}{\sqrt2}\sqrt N\,\log M$\\
+$\eps>1$ & $4\pi\sqrt{\eps^2-1}\,N$\\\bottomrule
+\end{tabular}
+\end{table}
+
+Every polynomial of total degree smaller than $\min_{k\in\mathcal K}L_k$ has identical expectation under the null and any such shifted alternative, even across arbitrarily many independent labeled samples. In a common-order experiment this extends to all degrees less than $L$. This follows from harmonic retention in \eqref{eq:grid} and Theorem~\ref{thm:ldp}. At fixed $\eps>1$ the $L$th harmonic itself can vanish, so I do not assert that the first nonzero retained harmonic always has exactly degree $L$. These exact moment identities do not preclude the nonpolynomial statistical scans in Section~\ref{sec:scans}.
+
+\section{The moving cubic crossover}\label{sec:crossover}
+The fixed-$\eps$ laws are not uniform as $\eps$ approaches one. I next consider the distinct transition at scale $1/L$ of the deformation parameter. This scale concerns the integrated divergences and is not the classical Airy transition scale of a single Bessel coefficient~\cite{dlmf}.
+
+\begin{theorem}[Deformation crossover]\label{thm:crossover}
+Let $L\to\infty$ through multiples of four and $\eps_L=1+c_L/L$, where $c_L\to c\in\R$ with bounded $c_L$. Set $b=2\pi^2/3$, $f_c(s)=bs^3-cs$, and
+\begin{equation}\label{eq:kernel}
+ g_c(v)=\sum_{s\in\R:\ f_c(s)=v}\frac{1}{|f_c'(s)|}
+\end{equation}
+at regular values; values at the finitely many singular critical values are immaterial. This is a locally integrable Lebesgue pushforward kernel, \emph{not} a probability density on $\R$. For each of the functions $\psi\in\{F,R,H,V_2\}$ in \eqref{eq:integrands}, let $C_\psi(c)=\int_\R\psi(g_c(v))\dif v$. These constants are positive, finite, and continuous in $c$, and
+\begin{equation}\label{eq:cross}
+ \sqrt L d_L\to C_F(c),\quad
+ \sqrt L r_L\to C_R(c),\quad
+ \sqrt L H_L^2\to C_H(c),\quad
+ \sqrt L v_L\to C_{V_2}(c).
+\end{equation}
+The convergence is locally uniform in $c$. The centered log-likelihood third absolute moment is $O(L^{-1/2})$ on compact sets of $c$. Also $A_L=\Theta(L^{-1/3})$ and the centered likelihood normalized in $L^1(\U)$ is uniformly integrable there. In particular Theorems~\ref{thm:first}--\ref{thm:predict} continue to apply to the common-order moving family, with its corresponding divergence and variance. At $c=0$ the constants agree with the cusp entries of Theorem~\ref{thm:regimes}.
+\end{theorem}
+\begin{proof}
+Center the angular coordinate at the original cubic point so that $x\in[-1/2,1/2)$. In this coordinate the raw sine map is
+\[
+ G_L(x)=x-(1+c_L/L)\frac{\sin(2\pi x)}{2\pi}.
+\]
+Set $s=\sqrt L x$, $v=L^{3/2}y$, and $f_L(s)=L^{3/2}G_L(s/\sqrt L)$. Taylor expansion gives $f_L\to f_c$ in $C^3$ on each compact interval, with $f_L'=L G_L'$. The central averaged-grid cell is $y=v/L^{3/2}$, $|v|<\sqrt L/2$. The contribution to the density from the original central grid bin, including its factor $L^{-1}$, is
+\begin{equation}\label{eq:al}
+ a_L(v)=\sum_{s:\ f_L(s)=v}\frac{1}{|f_L'(s)|}.
+\end{equation}
+The sum uses the roots in the original centered circle. All roots with bounded $v$ are bounded uniformly in $s$, and $a_L$ tends pointwise to $g_c$ away from critical values.
+
+All the other $L-1$ grid bins contribute $1+e_L(v)$ with $\|e_L\|_\infty=O(L^{-1/3})$ locally uniformly in $c$. To see this, fix a bound on $|c_L|$. For sufficiently large fixed $K$, in a small neighborhood of zero with $|x|\ge K/\sqrt L$, Taylor expansion gives
+\[
+ |G_L(x)|\asymp |x|^3,\qquad G_L'(x)\asymp x^2,\qquad |G_L''(x)|=O(|x|).
+\]
+On the omitted inner interval $|x|<K/\sqrt L$ the image lies in $|y|=O(L^{-3/2})$. Outside $|y|<1/(2L)$ its inverse is unique locally and the density and its derivative are bounded by $C|y|^{-2/3}$ and $C|y|^{-5/3}$; outside a fixed neighborhood the derivatives are bounded. Every displaced grid point remains in its own bin of width $1/L$. The quadrature error outside the central bin is thus at most $C L^{-1}(1+\int_{1/(2L)}^{1/2} y^{-5/3}\dif y)=O(L^{-1/3})$. The omitted probability in the central bin is also $O(L^{-1/3})$, as the corresponding raw preimages have $|x|\le C L^{-1/3}$. Thus the central cell likelihood equals $1+a_L(v)+e_L(v)$.
+
+I justify integrability at moving and merging critical points. On bounded $s$, the even function $f'_L(s)$ has derivative with respect to $s^2$ bounded below by a positive constant for large $L$. Consequently $\operatorname{Leb}\{|f'_L|\le\eta\}\le C\sqrt\eta$, uniformly in bounded $c_L$. Indeed the sublevel interval in $s^2$ has length $O(\eta)$, which gives the stated bound on both half-axes. There are at most three local inverse branches. Bounding their sum by three times its largest term controls the integrand by a constant times the sum of the corresponding single-branch integrands. For a measurable subset $E$ of a compact $v$-interval having length $\delta$, change variables branchwise: for any finite $p\ge0$,
+\[
+ \int_E a_L(v)\log^p(2+a_L(v))\dif v
+ \le C_p\int_{f_L^{-1}(E)}\log^p\left(2+\frac{1}{|f_L'(s)|}\right)\dif s.
+\]
+On $|f_L'|\le\eta$, the derivative-sublevel bound and layer-cake integration give $O(\sqrt\eta\log^p(1/\eta))$; on the complement, the bound is $O(\delta\eta^{-1}\log^p(1/\eta))$. Choose $\eta=\delta^{2/3}$. This establishes uniform compact integrability, including when two folds merge. For sufficiently large fixed $R\le|v|\le\sqrt L/2$ there is a unique central root with $|s|\asymp|v|^{1/3}$, and $a_L(v)\le C|v|^{-2/3}$. In particular the centered-divergence tails of $a_L$ are bounded by an integrable $C|v|^{-4/3}$.
+
+Rescaling the integral over the repeated cell shows that $\sqrt L$ times each centered divergence is the integral of $\psi(a_L+e_L)$ on $|v|<\sqrt L/2$. Replacing $a_L+e_L$ by $a_L$ changes the integral by at most
+\begin{equation}\label{eq:cross-error}
+ C\|e_L\|_\infty\left(\int_{-\sqrt L/2}^{\sqrt L/2}a_L(v)\dif v+\sqrt L\|e_L\|_\infty\right)=O(L^{-1/6}).
+\end{equation}
+This follows from the derivative bound $C(a_L+|e_L|)$ for the centered functions along this perturbation (also for the absolute log-cubic function) and from the omitted-bin mass estimate, which implies $\int a_L\dif v=O(L^{1/6})$. Pointwise convergence away from the critical values, uniform compact integrability, and the tail bound now prove \eqref{eq:cross}. The same argument for the absolute log-cubic integrand proves its $O(L^{-1/2})$ order after returning to the normalized cell; centering does not change it. Since $d_L^2$ has lower order, the variance in \eqref{eq:cross} is as stated. Positivity and finiteness of the constants follow from $g_c(v)>0$ at regular values and the same envelope estimates. Continuity and locally uniform convergence follow by applying these arguments to every convergent parameter sequence in a compact interval.
+
+For the TV claim, write $u=v/\sqrt L$ in the unit cell. Outside bounded $v$, $L^{1/3}a_L(v)\le C|u|^{-2/3}$; inside bounded $v$, the normalized $L^p$ integral is bounded by $L^{p/3-1/2}\int a_L^p\dif v$, for $1<p<3/2$. The latter integral is bounded by the same derivative-sublevel argument, now using $|f_L'|^{-(p-1)}$. Also $L^{1/3}e_L$ is bounded. These bounds yield uniform $L^p$ control of $L^{1/3}(q_L-1)$. A fixed sufficiently small nonzero $u$-interval gives a positive lower bound of order $|u|^{-2/3}$ for $L^{1/3}a_L$, dominating the background on that interval. Hence $A_L=\Theta(L^{-1/3})$ and the required uniform integrability follows. At $c=0$ the inverse derivative in \eqref{eq:kernel} is $g_0(v)=2(12\pi)^{-2/3}|v|^{-2/3}$; integrating gives precisely the constants from \eqref{eq:cuspints}.
+\end{proof}
+
+\begin{proposition}[Iterated crossover tails]\label{prop:cross-tails}
+For $\psi\in\{F,R,H,V_2\}$ with quadratic coefficient $a_0\in\{1/2,1/2,1/4,1\}$, respectively, the functions of Theorem~\ref{thm:crossover} satisfy
+\begin{equation}\label{eq:ctails}
+ C_\psi(-m)\sim\frac{a_0}{\sqrt{2m}},\qquad
+ C_\psi(m)\sim\frac{4a_0}{\pi\sqrt2}\frac{\log m}{\sqrt m},
+ \qquad m\to\infty.
+\end{equation}
+These are iterated limits, not uniform asymptotics for a jointly diverging $c$ and $L$.
+\end{proposition}
+\begin{proof}
+For $c=-m$, put $s=\sqrt m\,w$ and $v=m^{3/2}z$. Then $g_{-m}=m^{-1}g_-(z)$, with $g_-$ the inverse-derivative kernel for $bw^3+w$, bounded by one. Its squared integral, by change of variables, is $\int_\R(1+3bw^2)^{-1}\dif w=1/\sqrt2$. Dominated Taylor expansion gives the first equivalent.
+
+For $c=m$, the scaled map is $bw^3-w$. Its two folds have nonoverlapping fixed residues and local coefficient $A_0=(3b)^{-1/4}$, with bounded other contributions. Cut off each inverse-square-root singularity before squaring, at scaled distance $m^{-2}$; the sum of their own square integrals has leading term $4A_0^2\log m$. The cross terms are integrable and the regular part is square-integrable, contributing $O(1)$. The inner singular integrands after the factor $m^{-1}$ and the outer square-integrable tails give only $O(m^{-2})$ before multiplying by the Jacobian $m^{3/2}$. The leading term is therefore $4a_0A_0^2\log(m)/\sqrt m$, and $A_0^2=1/(\pi\sqrt2)$.
+\end{proof}
+
+The preceding proposition must not be used by inserting $c$ of order $L$ into Theorem~\ref{thm:crossover}; doing so would incorrectly replace the fixed-deformation exponential regime by an algebraic equivalent.
+
+\section{Constructive scans at the statistical order}\label{sec:scans}
+The sharp leading constants in the statistical theorems use the actual likelihood. Simpler bounded statistics also achieve the same \emph{sample order} in the original weak-signal setting and all three fixed-deformation shifted regimes. To describe a common procedure, compute the half-spectrum DFT and phases for each independent positive observation. At an exactly zero complex coefficient choose any phase (a null event in the model). For every candidate compute a known bounded score $T$ of its phase, average it across observations, and compare with its null mean plus half its alternative mean excess. Select the uniquely significant candidate, or abstain when there is no unique candidate. The scores below are specified by the known angular deformation and candidate order; standard bounded Bernstein inequalities and a union bound control all null candidates and the single planted candidate to error at most $\delta$.
+
+\begin{enumerate}[leftmargin=*]
+ \item \textbf{Weak or smooth signal.} Use $\cos(m\theta)$ with the sign of its known nonzero Bessel coefficient, $m=4$ in the weak unshifted model and $m=L$ in the smooth shifted model. The gap is $|a_m|$, and its variance is bounded. Thus $O(\log(M/\delta)/a_m^2)$ samples suffice, the order in \eqref{eq:weak} or Theorem~\ref{thm:regimes}. For a fixed strong unshifted sine deformation, use any known nonzero retained harmonic (one exists), giving sample order $\log M$ with constants depending on $\eps$.
+ \item \textbf{Cusp.} In the unit cell $u=Lx\pmod1$, use the indicator of one-sided circular distance to the known cusp residue at most $C L^{-1/2}$, for any fixed $C>0$. The null mean is $O(L^{-1/2})$. The planted excess from \eqref{eq:singgrid} is order $L^{-1/3}\int_0^{C L^{-1/2}}t^{-2/3}\dif t=\Theta(L^{-1/2})$, and the uniform-background error is negligible. The alternative mean and both variances are $O(L^{-1/2})$. Bounded Bernstein therefore yields $O(\sqrt L\log(M/\delta))$ samples.
+ \item \textbf{Fold.} Choose one known oriented fold residue with one-sided distance $t$, and set $\gamma=L^{-1/2}$ and $T(0)=1$, $T(t)=\min(\gamma t^{-1/2},1)$ for $t>0$. Its null mean is $O(\gamma)$ and variance $O(\gamma^2\log L)$. The own singular contribution to its planted excess is $c_\mathrm{f}\gamma^2\log L+O(\gamma^2)$ by splitting at $\gamma^2$. The other fold is nonnegative and contributes at most $O(\gamma^2)$ by the uniform opposite-side beta bound; the bounded background term costs $O(\gamma^2)$. The alternative second moment is $O(\gamma^2\log L)$: the own additional term is $\gamma\int T^2t^{-1/2}=O(\gamma^2)$, the other is bounded using $T^2\le T$ and the same opposite-side bound, and the background is smaller. Bounded Bernstein gives $O(L\log(M/\delta)/\log L)$ samples. This score has an exact-real finite maximum even at a singular residue and requires no likelihood inversion.
+\end{enumerate}
+
+With known active mode, omit the multiple-comparison factor in these sufficient sample orders. There is no need to integrate the alternative density when implementing the scans. For large $L$, replace half the excess by half its leading term. For the cusp this term is $3c_\mathrm{c} C^{1/3}L^{-1/2}$, and for the fold it is $c_\mathrm{f}L^{-1}\log L$ with null mean $2\gamma-\gamma^2$. For the smooth case use the leading Debye equivalent of $J_L(L\eps)$ and for the weak signal use $2\eps^4/3$. These thresholds leave a constant fraction of the gap on both sides. At fixed deformation the finitely many smaller orders can use a preselected nonzero harmonic and a fixed positive lower bound on its signed mean. Applying these rules separately at each candidate order yields the worst-case order of Corollary~\ref{cor:hetero}. The work is polynomial in $n,N$ when using an FFT and elementary real arithmetic. This is neither a bit-complexity theorem for computing singular likelihoods nor a claim of measured runtime superiority. In particular the bounded nonlinear scores and the maximum over modes are not fixed-degree polynomials of the raw observations.
+
+\section{Deterministic numerical illustrations}\label{sec:numerics}
+The mathematical results above do not depend on numerical evidence. For reproducibility and to expose the finite-size limitations of the asymptotic equivalents, I report two prespecified deterministic studies (211.4 seconds in total in the original single-threaded runs). The first compares Bessel-based quadrature, inverse-map quadrature and the fixed-parameter formulas. The second integrates the cubic pushforward kernel independently and compares the finite-$L$ phase laws to its constants. No neural models were trained, and no external dataset or GPU was used. The recorded values are numerical estimates, not proof certificates. All prespecified rows, including insufficiently resolved rows, are preserved in the accompanying data files.
+
+\subsection{Fixed-deformation regimes}
+Figure~\ref{fig:fixed} shows the fixed-regime forward KL ratios, variance ratios, and fold-residue checks. Twelve subcritical Bessel panels met their specified tail targets. Their first coefficients agree with independent 80-decimal calculations at approximately $10^{-13}$ relative precision, and direct inversion agrees with the Bessel quadrature for both forward KL and variance within $9\times10^{-14}$ at the four prespecified overlap cells. For $L=1024$ and $\eps=0.5$, exponentiating the log divergence underflows in double precision. I therefore use differences of logarithms for the ratios. At $L=1024$, the forward KL divided by the Debye leading expression is $0.999656$, $0.995722$ and $0.973777$ for $\eps=0.5,0.9,0.99$, respectively. For the unshifted $L=4$ experiment, $\eps=0.05$ gives $d/\eps^8=0.4426699223$ and $v/\eps^8=0.8853398447$, to be compared with $4/9$ and $8/9$.
+
+For the singular cases I also test mass and harmonics to within $2\times10^{-6}$. All 35 fixed cusp/fold, near-coincident residue and approximate-alias cells passed their mass and harmonic checks (maximum absolute error less than $2.6\times10^{-8}$), but only 12 of 20 ordinary singular cells, none of 3 approximate-alias cells, and 5 of 12 controlled near-collision cells met the full predeclared numerical-resolution criterion. This criterion required relative agreement between quadrature orders 24 and 48 for both forward KL and variance within $0.2\%$; it often failed in the variance at high $L$. Open markers in Figure~\ref{fig:fixed} denote those unresolved rows, not errors of the mathematical theorem. Near the alias condition, machine rounding can even merge the two computed breakpoints. This does not certify exact coincidence. For example, at the cusp, $d_L\sqrt L$ at $L=16,64,256,1024,4096$ was estimated as $0.746359,0.773077,0.798395,0.821458,0.841875$, compared with the limit $0.942809$. The last two estimates are unresolved by the full criterion. In the fold case at $\eps=2.5$ the ratio $d_LL/\log L$ fluctuates noticeably, and approaches its asymptotic value slowly. I do not present the finite ratios as highly accurate estimates of the limits.
+
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=\textwidth]{figures/fixed_regimes.pdf}
+ \caption{Fixed-deformation numerical evaluations. (a) All 12 smooth-law panels, using the ratio to the Debye equivalent in Theorem~\ref{thm:regimes}; (b,c) all 20 ordinary cusp/fold rows, using ratios to the forward KL and variance limits in that theorem; (d) all 12 near-collision and 3 approximate-alias rows. Filled markers meet the respective prespecified resolution criterion; open markers do not. Dashed horizontal lines show the analytical ratio one, not a fitted trend. The aliased fold positions are near coincident in floating-point, not exact coincidences.}\label{fig:fixed}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{All prespecified numerical panels and their resolution or computation status. A slash denotes rows satisfying the stated criterion out of rows requested, rather than a rate of agreement with the asymptotic formula.}\label{tab:checks}
+\small
+\begin{tabular}{@{}p{0.46\linewidth}r p{0.34\linewidth}@{}}\toprule
+Panel & Status & Interpretation\\\midrule
+Subcritical Bessel & 12/12 & Tail targets met\\
+Weak-deformation Bessel & 4/4 & Tail targets met\\
+Independent inverse/Bessel overlap & 4/4 & Both methods resolved\\
+Ordinary cusp and folds & 12/20 & Full quadrature criterion\\
+Approximate fold aliases & 0/3 & Full quadrature criterion\\
+Near fold collisions & 5/12 & Full quadrature criterion\\
+Binned finite-window computations & 16/18 & Computed under cap\\
+Moving cubic integrals & 9/9 & Own quadrature criterion\\
+Finite moving-deformation laws & 24/24 & Own quadrature criterion\\\bottomrule
+\end{tabular}
+\end{table}
+
+The finite critical-window panel uses deterministic angular quadrature to construct log-likelihood bins and FFT convolution to approximate their sums at two bin widths ($0.02$ and $0.01$). Sixteen of the 18 requested computations ran under the prespecified cap $n\le256$; two were not evaluated because of that cap. These discretized calculations are only directional finite-size diagnostics. At $\eps=1,L=16,M=4096$, the actual standardized shifts $-0.978,0.012,0.997$ yielded midpoints of the two tie bounds on the finer grid of $0.2794,0.5913,0.9214$, whereas the corresponding normal-window targets are about $0.164,0.505,0.841$. The rounding brackets and approximate truncated-TV bounds are available in the accompanying data. These are neither exact continuous probabilities nor empirical confirmation of equality to the asymptotic critical curve; in particular, no continuous mixture-TV point estimate is asserted.
+
+\subsection{Moving-deformation crossover}
+The second prespecified study uses separately specified higher-order quadrature, so its status does not overwrite the unresolved flags of the first study. All nine cubic integral rows and all 24 finite moving-phase rows satisfied their own resolution criteria (orders 48 and 96, with a $0.2\%$ tolerance on all four cubic integrals and on forward KL and variance for the finite laws, plus a $2\times10^{-6}$ mass and harmonic tolerance for the latter). The $c=0$ independently integrated cubic values are listed in Table~\ref{tab:cuspcheck}. In this panel the forward and variance numerical relative errors against the exact cusp constants are about $7.6\times10^{-6}$ and $8.4\times10^{-5}$, respectively. The reverse and Hellinger integrals agree to the displayed precision. Those checks concern computations of the kernel integral, not finite-$L$ rates.
+
+\begin{table}[htbp]
+\centering
+\caption{Independent numerical integration of the $c=0$ cubic kernel of Theorem~\ref{thm:crossover}. The analytical column is obtained from \eqref{eq:cuspints}; the numerical column records the higher-order prespecified quadrature.}\label{tab:cuspcheck}
+\begin{tabular}{@{}lrr@{}}\toprule
+Integral & Analytical constant & Numerical estimate\\\midrule
+$C_F(0)$ & $2\sqrt2/3$ & 0.94280186\\
+$C_R(0)$ & $\sqrt2/3$ & 0.47140452\\
+$C_H(0)$ & $2\sqrt2/(3\pi)$ & 0.30010544\\
+$C_{V_2}(0)$ & $\frac{4\sqrt2}{3}(1+2\log 2)$ & 4.49926073\\\bottomrule
+\end{tabular}
+\end{table}
+
+Figure~\ref{fig:moving} distinguishes the computed cubic integral constants from the finite-law ratios. The latter converge slowly, particularly for negative $c$. For $c=-4$, the ratio $\sqrt Ld_L/C_F(c)$ is $0.04675,0.13631,0.25153,0.37052$ at $L=64,256,1024,4096$. For $c=0$ the same ratios are $0.82002,0.84689,0.87137,0.89304$; for $c=4$ they are $0.72340,0.79780,0.84352,0.87541$. At $c=-16,L=1024$ the ratio is only $0.00689$. These estimates do not show that the moving-deformation equivalent is an accurate plug-in formula at practical finite $L$ or uniformly in unbounded $c$. They illustrate why the asymptotic regime in Theorem~\ref{thm:crossover} must be stated explicitly. Resolution of deterministic quadrature is different from closeness to the limiting asymptotic formula.
+
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=\textwidth]{figures/crossover.pdf}
+ \caption{All nine prespecified cubic integral rows and all 24 finite moving-deformation phase-law rows. (a) The independent cubic limits for $C_F,C_R,C_H,C_{V_2}$. (b) The ratio $\sqrt L d_L/C_F(c)$ for the finite phase laws at fixed $c$, on a logarithmic vertical scale to include the small negative-$c$ ratios. All rows met their own quadrature-resolution criterion; that criterion does not measure closeness to the asymptotic limit. The dashed line is the predicted limit one. The connecting lines guide the eye only.}\label{fig:moving}
+\end{figure}
+
+\section{Discussion and limitations}
+The exact KL threshold for the original known-basis experiment answers a concrete instance of the information-theoretic question posed by \cite{ricci2026}, and the polynomial norm formula describes the corresponding degree-constrained moment problem. The original paper's online SGD analysis is about learning a direction with a particular optimization procedure, whereas I exploit the supplied Fourier coordinate basis. Their distinct sample scales can coexist. Unknown orientation, unknown spectral basis, non-sine phase deformations and alternative sampling or optimization procedures would require their own analyses.
+
+The distinction between second-order and full distributional stationarity is consequential in this model. Cyclic symmetrization can eliminate every low angular harmonic and thereby change the statistical cost of learning, even though the covariance and the radial distribution have not changed. The transition at $\eps=1$ depends on whether the angular map is smooth, cubic at its critical point, or folded. The statistical rates follow from the corresponding density geometry, not simply the first surviving harmonic; in particular, a single cosine can be suboptimal in the singular regimes. Group-invariant moments and harmonic selection are classical, and the mathematical additions here are the sharp divergences, their crossover, and the model-specific statistical consequences. Strict stationarity also need not eliminate all high-order information: coupled phases across modes can have translation-invariant joint characters, as used in polyspectral and invariant methods~\cite{brillinger1965,kondor2007,bendory2018bispectrum}. The present one-mode law should not be taken as a universal model of natural stationary imagery.
+
+The scans assume exact real arithmetic on known DFT coordinates. I leave their robustness to quantization and noise open. These rates do not measure runtime or neural-network performance.
+
+\section*{Reproducibility and AI-use declaration}
+I provide the data, integration and plotting code. Lean 4 checks two recovery bounds (Section~\ref{sec:thresholds}), a limit comparison and KL contraction under averaging (Corollary~\ref{cor:hetero}). With cutoff $b$ the converse adds $b/M$ to the planted upper-tail probability, while the maximum-likelihood lower bound subtracts $M/b$. Choosing $b=Me^{-a}$ and $b=Me^a$, respectively, gives errors $e^{-a}$. The group decomposition, probabilistic assumptions, limit laws, detection, prediction and angular asymptotics remain outside Lean.
+
+I used GPT-6.2 Astra Max (OpenAI) for research exploration, mathematical derivations, numerical checks and drafting, and OpenAI tools for revision and Lean formalization.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}
